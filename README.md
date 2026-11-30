@@ -1,5 +1,7 @@
 # System Health Monitoring API
 
+[![CI](https://github.com/subalakshmi-21/devOps_project_1/actions/workflows/ci.yml/badge.svg)](https://github.com/subalakshmi-21/devOps_project_1/actions/workflows/ci.yml)
+
 A small FastAPI application that exposes system health and resource-usage
 information through REST endpoints. Built as a learning project to practice
 Python backend development alongside Git, GitHub Actions, Docker, Terraform,

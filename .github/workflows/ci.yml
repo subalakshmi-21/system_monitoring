@@ -10,17 +10,30 @@ on:
 
 jobs:
   test:
-    name: Run tests
+    name: Run tests (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
+
+    strategy:
+      # Run the full test suite once per Python version, in parallel.
+      # If one version fails, the others still finish (fail-fast: false)
+      # so you see the complete picture instead of just the first failure.
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
+          # Caches pip downloads keyed on requirements.txt's content, so
+          # unchanged dependencies are restored instantly on the next run
+          # instead of being re-downloaded every time.
+          cache: "pip"
+          cache-dependency-path: requirements.txt
 
       - name: Install dependencies
         run: |
