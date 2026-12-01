@@ -18,3 +18,16 @@ venv/
 # OS files
 Thumbs.db
 .DS_Store
+
+# Terraform
+# .terraform/ holds downloaded provider binaries (large, machine-specific).
+# *.tfstate* is Terraform's record of real infrastructure, which can
+# contain sensitive values - never commit it; use a remote backend for
+# team use instead. *.tfvars is excluded in case local secret values are
+# ever added there. .terraform.lock.hcl (NOT excluded here) should still
+# be committed, to pin exact provider versions for everyone.
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/*.tfvars
+terraform/crash.log
