@@ -42,3 +42,46 @@ jobs:
 
       - name: Run tests
         run: pytest -v
+
+  docker-build:
+    name: Build and smoke-test Docker image
+    runs-on: ubuntu-latest
+    # Only build the image after tests pass across all matrix versions,
+    # so a broken Dockerfile build never masks a real test failure.
+    needs: test
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t system-monitor:ci .
+
+      - name: Run container
+        run: docker run -d --name system-monitor-ci -p 8000:8000 system-monitor:ci
+
+      - name: Wait for the app to be ready
+        run: |
+          for i in $(seq 1 10); do
+            if curl -sf http://localhost:8000/health; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "App did not become ready in time"
+          exit 1
+
+      - name: Smoke-test endpoints
+        run: |
+          curl -sf http://localhost:8000/ | grep -q "Welcome"
+          curl -sf http://localhost:8000/health | grep -q "healthy"
+          curl -sf http://localhost:8000/system/info | grep -q "cpu_count"
+          curl -sf http://localhost:8000/system/metrics | grep -q "cpu_usage_percent"
+
+      - name: Show container logs (always, for debugging)
+        if: always()
+        run: docker logs system-monitor-ci
+
+      - name: Clean up container
+        if: always()
+        run: docker rm -f system-monitor-ci
