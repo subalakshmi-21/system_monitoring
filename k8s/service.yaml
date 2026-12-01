@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: system-monitor
+spec:
+  # NodePort exposes the Service on a port on the Minikube node itself,
+  # reachable from your host via `minikube service system-monitor`.
+  # (In a real cloud cluster, you would more commonly use "LoadBalancer"
+  # or an Ingress instead - NodePort is the simplest option for local
+  # learning.)
+  type: NodePort
+  selector:
+    # Must match the Pod template's labels in deployment.yaml - this is
+    # how the Service finds which Pods to send traffic to.
+    app: system-monitor
+  ports:
+    - port: 80
+      targetPort: 8000

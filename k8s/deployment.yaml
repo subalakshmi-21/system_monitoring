@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: system-monitor
+  labels:
+    app: system-monitor
+spec:
+  # Two identical Pods instead of one. This demonstrates the core
+  # Kubernetes promise: if one Pod crashes, the Deployment notices and
+  # replaces it automatically (self-healing), and traffic is spread
+  # across both via the Service we define separately.
+  replicas: 2
+  selector:
+    matchLabels:
+      app: system-monitor
+  template:
+    metadata:
+      labels:
+        app: system-monitor
+    spec:
+      containers:
+        - name: system-monitor
+          image: system-monitor:1.0.0
+          # The image was loaded directly into Minikube's local image
+          # store (via `minikube image load`), not pulled from a
+          # registry. imagePullPolicy: Never tells Kubernetes to use
+          # that local copy instead of trying (and failing) to pull
+          # "system-monitor" from Docker Hub.
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+          # Modest resource requests/limits - good practice so the
+          # scheduler knows how much CPU/memory to reserve, and so one
+          # misbehaving Pod can't starve the whole node.
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+          # Readiness: don't send traffic to this Pod until /health
+          # responds successfully.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          # Liveness: if /health stops responding, Kubernetes restarts
+          # this Pod automatically - the self-healing behavior.
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
